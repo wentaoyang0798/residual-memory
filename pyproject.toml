@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,8 @@ name = "residual-memory"
 version = "0.1.0"
 description = "Online matrix and archive memory for a frozen Qwen3 language model"
 readme = "README.md"
+license = "LicenseRef-MITNC-1.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
   "torch>=2.6",
@@ -19,6 +21,11 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
+
+[project.urls]
+Repository = "https://github.com/wentaoyang0798/residual-memory"
+Paper = "https://github.com/wentaoyang0798/residual-memory/blob/main/docs/residual-memory.pdf"
+Weights = "https://github.com/wentaoyang0798/residual-memory/releases/tag/baselines-20m"
 
 [tool.setuptools]
 packages = ["residual_memory"]
