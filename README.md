@@ -1,0 +1,50 @@
+# Residual Memory
+
+Train an online memory for a frozen Qwen3-4B-Instruct-2507. The query at one token becomes the write key for the next observed token. **Residual Matrix** updates a fixed-size matrix of associations. **Residual Archive** keeps individual sparse keys and token IDs. Both use a single lookup and inject the result through layers 8–35.
+
+## Reproduce the headline comparison
+
+Use Linux, Python 3.12, an 80 GB H100, a CUDA build of PyTorch and internet access to the public model and data sources. Run from the repository root. The following commands use an isolated environment.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+python -m pip install -e '.[test]'
+python -m pytest -q
+python -c 'import torch; assert torch.cuda.is_available() and torch.cuda.is_bf16_supported()'
+bash reproduce.sh
+```
+
+The script downloads and tokenizes the sources, computes frozen training losses once, trains both memories from initialization for seeds 0 and 1, then evaluates both stores and a byte-matched 2-bit sliding KV cache. It runs the four fits sequentially. The backbone stays frozen. No trained memory checkpoint or separate experiment repository is needed. The tests use random tiny models and can run on CPU without downloading weights.
+
+Read `scores.key` in `results/matrix.json`, `results/archive.json` and `results/kv.json`. These are the paper's reference values in nats saved per key token. Larger is better.
+
+| System | Local minus own | Empty minus own | Foreign minus own |
+|---|---:|---:|---:|
+| Sliding KV, 2-bit | 2.045 | 2.045 | 1.912 |
+| Residual Matrix | 2.747 | 1.865 | 1.978 |
+| Residual Archive | 3.388 | 2.840 | 2.564 |
+
+The evaluation pools 524,288 targets from 128 histories, including 47,056 key tokens in the reference run. Each domain receives equal weight. The JSON files also give all-token and non-key-token scores, absolute losses, domain breakdowns and counts. GPU kernels and floating-point rounding can change the selected tokens and final scores slightly.
+
+## Train one model
+
+```bash
+python -m residual_memory.prepare train
+python -m residual_memory.score
+python -m residual_memory.train matrix --seed 0
+python -m residual_memory.prepare fold1 fold2
+python -m residual_memory.evaluate runs/matrix-0/20M.pt --out results/matrix-0.json
+```
+
+Use `archive` in place of `matrix` for the other store. Preparation and frozen scores are shared. Repeat the same training command to resume. A single seed gives a single-run estimate.
+
+[Training settings and main-text recipes](docs/reproduction.md) covers the data, objective, checkpoint format, other baselines, scaling curves, module comparisons, downstream training, copy test and paired recall diagnostic.
+
+## Files and access
+
+The repository contains source code, public source identifiers, episode boundaries, checksums and 28 gate initialization constants. Data downloads, model weights, training states and outputs stay local in ignored directories. The model, datasets and optional adapter implementations come from their original publishers and have their own terms.
+
+The project license is undecided.
