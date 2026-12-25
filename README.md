@@ -71,7 +71,7 @@ python -m residual_memory.evaluate runs/matrix-0/20M.pt --out results/matrix-0.j
 
 Use `archive` in place of `matrix` for the other store. Preparation and frozen scores are shared. Repeat the same training command to resume. A single seed gives a single-run estimate.
 
-[Training settings and main-text recipes](docs/reproduction.md) covers the data, objective, checkpoint format, other baselines, scaling curves, module comparisons, downstream training, copy test and paired recall diagnostic.
+The [reproduction guide](docs/reproduction.md) covers the headline comparison in Table 2 and selected additional experiments. It lists which results in Figure 3 and Tables 3 and 4 require experiments outside this release.
 
 ## License and data
 

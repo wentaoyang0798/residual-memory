@@ -64,12 +64,18 @@ The optional adapter command requires Git. It downloads the pinned [delta-mem](h
 
 ## Figure 3 · Scaling
 
-Use `--panel development` for the scaling curves. For A, evaluate the 20M checkpoints together for each store and compare with `grid`, which covers four cache policies at 16, 8, 4 and 2 bits. For B, use seed 0, restart each history exactly 512, 2,048, 8,192 or 32,768 tokens before each window and compare to continuous history on the same eight blocks per stream.
+Panels A, B and E use seed 0 at 20M targets on the development panel. The two-seed reports below are for Tables 3 and 4.
+
+For A, compare the FP32 matrix and the archive with `grid`, which covers four cache policies at 16, 8, 4 and 2 bits. Two equal-storage matrix points fall outside this release. Appendix D.3 uses width 10,216 for BF16 and 19,136 for INT8. The rounding commands for panel E keep the width at 5,120 and measure a different comparison.
+
+For B, restart each history exactly 512, 2,048, 8,192 or 32,768 tokens before each window and compare with continuous history on the same eight blocks per stream.
 
 ```bash
+python -m residual_memory.prepare development
 python -m residual_memory.evaluate grid --panel development --out results/grid.json
 python -m residual_memory.evaluate grid --panel development --setting history --out results/grid-history.json
 for store in matrix archive; do
+    python -m residual_memory.evaluate runs/$store-0/20M.pt --panel development --out results/$store-dev-seed0.json
     python -m residual_memory.evaluate runs/$store-{0,1}/20M.pt --panel development --out results/$store-dev.json
     python -m residual_memory.evaluate runs/$store-0/20M.pt --panel development --setting history --out results/$store-history.json
 done
@@ -110,7 +116,9 @@ done
 
 ## Table 3 · Module comparisons
 
-Each named training recipe changes only the corresponding setting in `train.py`. Use both seeds, the 20M endpoint and the development panel. Compare the reported `delta_local` and `delta_empty` values by subtracting the second system from the first.
+The following commands cover the first three rows of Table 3A and all of 3B and 3C. Use both seeds at 20M targets and the development panel. For the full models, use `results/matrix-dev.json` and `results/archive-dev.json` from the Figure 3 commands. Subtract the second system's `scores.key.delta_local` and `scores.key.delta_empty` from the first system's corresponding values.
+
+The last four rows of Table 3A used seed 0 only. Appendix F.6 describes the frozen map, linear-only map, fixed scales and reader without dynamic LoRA. This release omits those training variants.
 
 ```bash
 for fit in matrix-previous matrix-current matrix-plain matrix-additive matrix-embedding matrix-uniform matrix-no-retrieval archive-previous archive-current archive-no-retrieval; do
@@ -161,7 +169,9 @@ done
 
 Both QA conditions start fresh AdamW optimizers. The parameter groups and clipping match text training. Use a constant base rate of 0.0005, seed 123905 for prompt order, one example per lane, resets at packet start and loss only on gold answer tokens. Stop at the first whole packet reaching two million nonpadding inputs. The pinned schedule uses 30 updates, 2,004,080 inputs and 5,054 answer targets.
 
-Average the two seeds' `table.memory` scores for each task. Recall uses the 36 prompts per task at 16k, 64k and 128k. Generation is greedy with the benchmark-specific limits. For text retention, use the development report's `scores.key.loss` in nats. The frozen report includes the local window, full attention, BM25, question-aware SnapKV and 2-bit sliding KV.
+Average the two seeds' `table.memory` scores for each task. Recall uses the 36 prompts per task at 16k, 64k and 128k. Generation is greedy with the benchmark-specific limits. The frozen report includes the local window, full attention, BM25, question-aware SnapKV and 2-bit sliding KV. The 4-bit H2O row is outside the downstream suite in this release. The H2O results from `grid` measure next-token prediction.
+
+For the last column, use `scores.key.delta_local` on the 32 development histories. This is the local window's loss minus the system's loss in nats per key token. Higher is better. For text-only models, use `results/matrix-dev.json` and `results/archive-dev.json` from the Figure 3 commands. The paper reports 2.677 and 3.351, respectively. For QA-only and text-to-QA models, use the corresponding `results/$store-$stage-text.json` files above.
 
 ## Table 5 · Paired vault recall
 
