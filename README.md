@@ -78,3 +78,15 @@ Use `archive` in place of `matrix` for the other store. Preparation and frozen s
 The source code, paper and baseline memory weights are source-available under [MITNC-1.0](LICENSE). Section 2 contains the Anthropic exclusion.
 
 The repository includes public source identifiers, episode boundaries, checksums and 28 gate initialization constants. The frozen backbone, datasets and optional third-party adapters come from their original publishers and remain subject to their own terms.
+
+### Why this license?
+
+This research was made possible by independent access to AI-assisted research tools. Had the [restrictions announced by Anthropic](https://www.anthropic.com/news/expanding-safeguards-ai-research) on December 18, 2026, been universally adopted, this work would have been substantially more difficult, if not impossible.
+
+We believe that organizations seeking to benefit from independent research should preserve the conditions that make such research possible.
+
+Our licensing decision reflects this principle of reciprocity.
+
+I intend to remove the Anthropic exclusion and fully open-source both the repository and the paper in six months.
+
+*Wentao Yang, December 25, 2026*
